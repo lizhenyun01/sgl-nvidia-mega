@@ -36,3 +36,10 @@ minimax_m31:
     - test_minimax_m31_acc.py
     - test_minimax_m31_perf.py
     - test_minimax_m31_parity.py
+
+ernie55:
+  gpu: GB300
+  gpus: 4
+  tests:
+    - test_ernie55_acc.py
+    - test_ernie55_perf.py
