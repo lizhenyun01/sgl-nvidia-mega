@@ -139,6 +139,8 @@ def test_sglang_provides_what_the_plugin_reads(path):
         pytest.skip(f"{NO_K31_HOST}: {_id(path)}")
     if _id(path).startswith(M31_PACKAGE) and not _has_m31_host():
         pytest.skip(f"{NO_M31_HOST}: {_id(path)}")
+    if _id(path).startswith(ERNIE55_PACKAGE) and not _files(ERNIE55_HOST):
+        pytest.skip(f"{NO_ERNIE55_HOST}: {_id(path)}")
     missing, unchecked = [], []
     required = _declared(path)
     optional = _declared(path, "SGLANG_OPTIONAL_READS")
@@ -298,6 +300,13 @@ NO_M31_HOST = "this SGLang predates the MiniMax-M3.1 support the megakernel is b
 def _has_m31_host() -> bool:
     pattern, name = M31_HOST
     return name in frozenset().union(*map(_provided, _files(pattern)))
+
+
+# ERNIE's construction and weight-loading callbacks require the paired SGLang
+# migration. Older pinned SGLang versions skip its reads, naming each file.
+ERNIE55_PACKAGE = "sgl_nvidia_mega/ernie55/"
+ERNIE55_HOST = "srt/kernel_plugins/nvidia/ernie55_low_latency_binding.py"
+NO_ERNIE55_HOST = "this SGLang has no ERNIE 5.5 low-latency binding"
 
 
 def _has_draft_check() -> bool:
