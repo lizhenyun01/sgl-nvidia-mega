@@ -24,7 +24,7 @@ LAUNCH_TIMEOUT = 3600
 BASELINE, CANDIDATE = "native SGLang", "megakernel"
 ARMS = {BASELINE: False, CANDIDATE: True}
 SPEC_NAME = "ERNIE 5.5 Flash low-latency decode"
-CASE = "ERNIE-5.5-Flash-Preview, 4 x GB300, TP4 vs attention DP4 + EP4, MXFP4/FP8, DSpark block 5"
+CASE = "ERNIE-5.5-Flash-Preview, 4 x SM103, TP4 vs attention DP4 + EP4, MXFP4/FP8, DSpark block 5"
 PASS, FAIL, UNAVAILABLE = "pass", "fail", "unavailable"
 MIN_PASSES = 3
 

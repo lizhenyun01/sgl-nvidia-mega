@@ -2,7 +2,7 @@
 
 | GPU | Tensor parallel | Coverage |
 | --- | --- | --- |
-| GB300 (SM103); B200/GB200 (SM100) | 4 | Captured decode and target verify steps of up to 16 rows (DSPARK, EAGLE or NEXTN), and the DSpark and NextN draft steps of up to 16 rows |
+| SM103; SM100 | 4 | Captured decode and target verify steps of up to 16 rows (DSPARK, EAGLE or NEXTN), and the DSpark and NextN draft steps of up to 16 rows |
 
 Larger steps, prefill and extend run SGLang's standard path.
 
@@ -12,13 +12,13 @@ The ERNIE 5.5 Flash plugin (`sgl_nvidia_mega/ernie55`) runs the covered decode a
 
 - An SGLang with ERNIE 5.5's low-latency binding (`ernie55_low_latency_binding.py`); without it the spec refuses at startup
 - `halops==0.2.0`
-- 4 x GB300, B200 or GB200 on one host
+- 4 x SM103 or SM100 GPUs on one host
 - BF16, an FP8 checkpoint with MXFP4 routed experts, TP4 with attention and MoE both at TP4 (DP, CP and EP off), custom all-reduce on, `--attention-backend ernie55`, and an FP8 E4M3 KV cache with page size 256
 - Waits on another GPU carry SGLang's build deadline and trap when they expire, so no token from a failed step is returned, in the attention and combine kernels; the HALOps kernels (`mega_ll_moe`, `fused_all_reduce_mhc`) wait without one
 
 ## Launch
 
-4 x GB300 with DSpark speculative decoding:
+4 x SM103 with DSpark speculative decoding:
 
 ```bash
 python -m sglang.launch_server \
@@ -54,7 +54,7 @@ The step's logits are within the tolerance `ernie55/spec.py` declares.
 
 ## Tests
 
-The end-to-end tests (`test/e2e/ci_models.yaml` key `ernie55`, label `run-ci-sglang:ernie55`) run on 4 x GB300 against `baidu/ERNIE-5.5-Flash-Preview`, unless `SGLANG_NVIDIA_MEGAKERNEL_E2E_MODEL_PATH` names another checkpoint:
+The end-to-end tests (`test/e2e/ci_models.yaml` key `ernie55`, label `run-ci-sglang:ernie55`) run on 4 x SM103 against `baidu/ERNIE-5.5-Flash-Preview`, unless `SGLANG_NVIDIA_MEGAKERNEL_E2E_MODEL_PATH` names another checkpoint:
 
 - `test_ernie55_acc.py`: paired greedy GSM8K and 13K passkey retrieval against native SGLang under real speculative acceptance.
 - `test_ernie55_perf.py`: paired decode throughput against native SGLang via `benchmark/static_table.py` with fixed simulated acceptance on both arms.
