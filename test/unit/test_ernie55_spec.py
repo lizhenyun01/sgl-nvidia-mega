@@ -5,10 +5,17 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import torch
-from sglang.kernels.plugin_kernels.nvidia.spec import BuildContext, Step
+from sglang.kernels.plugin_kernels.megakernel.spec import (
+    MEGAKERNEL_API_VERSION,
+    BuildContext,
+    Step,
+    find_spec,
+    register,
+)
 from sglang.srt.model_executor.forward_mode import ForwardMode
 
 from sgl_nvidia_mega.ernie55.spec import (
+    ARCHITECTURE,
     SPEC,
     BuiltErnie55,
     _build,
@@ -48,12 +55,28 @@ def _valid_hf_config(**overrides):
 
 class TestErnie55Spec(unittest.TestCase):
     def test_api_and_requirements(self):
-        self.assertEqual(SPEC.api_version, 4)
-        self.assertEqual(SPEC.requires.isas, {"sm_100", "sm_103"})
+        self.assertEqual(SPEC.api_version, MEGAKERNEL_API_VERSION)
+        self.assertEqual(SPEC.requires.device_targets, {"sm_100", "sm_103"})
         self.assertEqual(SPEC.requires.tp_sizes, {4})
         self.assertEqual(SPEC.requires.resident_blocks, 128)
         self.assertEqual(SPEC.requires.env, {"SGLANG_DSV4_KV_LAYOUT": "v4"})
         self.assertEqual(SPEC.requires.hf_config["hidden_size"], 4096)
+
+    def test_sglang_resolves_registered_spec(self):
+        with patch.dict(
+            "sglang.kernels.plugin_kernels.megakernel.spec._REGISTRY", {}, clear=True
+        ):
+            register(
+                architecture=ARCHITECTURE, path="sgl_nvidia_mega.ernie55.spec:SPEC"
+            )
+            for target in ("sm_100", "sm_103"):
+                with self.subTest(target=target):
+                    spec, reason = find_spec(architectures=[ARCHITECTURE], isa=target)
+                    self.assertIs(spec, SPEC)
+                    self.assertEqual(reason, "")
+            spec, reason = find_spec(architectures=[ARCHITECTURE], isa="sm_107")
+            self.assertIsNone(spec)
+            self.assertIn("not sm_107", reason)
 
     def test_build_filters_widths_and_propagates_deadline(self):
         hca_deadline, mla_deadline = Mock(), Mock()

@@ -8,9 +8,8 @@ import inspect
 import math
 from typing import Any, Callable, Optional
 
-from sglang.kernels.plugin_kernels.nvidia.spec import (
+from sglang.kernels.plugin_kernels.megakernel.spec import (
     BuildContext,
-    Feature,
     MegakernelSpec,
     Numerics,
     NumericsKind,
@@ -24,13 +23,11 @@ from .low_latency_gemm import Ernie5_5LowLatencyGemm
 from .sm103.ernie55_combine_push import MAX_PUSH_BLOCKS
 
 ARCHITECTURE = "Ernie5_5_MoeForCausalLM"
-API_VERSION = 4
+API_VERSION = 5
 MAX_ROWS = Ernie5_5LowLatencyGemm.MAX_TOKENS
 SGLANG_READS = {
-    "kernels/plugin_kernels/nvidia/spec.py": (
+    "kernels/plugin_kernels/megakernel/spec.py": (
         "BuildContext",
-        "Feature",
-        "SPECULATIVE_DECODING",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -41,7 +38,7 @@ SGLANG_READS = {
         "binding",
         "build",
         "config_disable_reasons",
-        "features",
+        "device_targets",
         "max_rows",
         "model_disable_reasons",
         "numerics",
@@ -67,7 +64,7 @@ SGLANG_READS = {
 }
 
 REQUIREMENTS = Requirements(
-    isas=frozenset({"sm_100", "sm_103"}),
+    device_targets=frozenset({"sm_100", "sm_103"}),
     tp_sizes=frozenset({4}),
     dtypes=frozenset({"bfloat16"}),
     decode_graph_backends=frozenset({"full"}),
@@ -327,7 +324,6 @@ def _build(model: Any, hf_config: Any, context: BuildContext) -> BuiltErnie55:
 SPEC = MegakernelSpec(
     name="ERNIE 5.5 Flash low-latency decode",
     requires=REQUIREMENTS,
-    features=frozenset({Feature.SPECULATIVE_DECODING}),
     numerics=NUMERICS,
     max_rows=MAX_ROWS,
     build=_build,
